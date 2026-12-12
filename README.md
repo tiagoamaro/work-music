@@ -67,4 +67,15 @@ The arrangements and synthesis code were created with Codex. Oscillators and fil
 
 The project uses no third-party recordings, loops, sample packs, MIDI files, soundfonts or instrument plugins. The compiler, Python and FFmpeg are separate tools and are not bundled here.
 
-No license has been selected for the source code or generated music.
+## License
+
+- **Source code:** [MIT License](LICENSE)
+- **Original compositions and rendered music:** [CC0 1.0 Universal](LICENSE-MUSIC)
+
+To the extent permitted by law, the project's original music
+is dedicated to the public domain.
+
+You are free to use, modify, remix, redistribute and commercialize
+the music without attribution or royalties.
+
+Credit is appreciated but never required for the music.
