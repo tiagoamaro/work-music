@@ -1,4 +1,6 @@
-# Work Music
+# <img src="assets/logo.png" alt="" width="64" align="center"> Work Music
+
+![A pixel-art capybara wearing teal headphones types beside a waveform display overlooking São Paulo in the rain.](assets/banner.png)
 
 Generate instrumental music locally with C++ and FFmpeg. Start with **Afterglow**, a one-minute synthwave track at 119 BPM, or render **Soft Hours**, a 30-minute mix that moves from synthwave and house to ambient piano and rain.
 
@@ -81,11 +83,8 @@ The project uses no third-party recordings, loops, sample packs, MIDI files, sou
 
 - **Source code:** [MIT License](LICENSE)
 - **Original compositions and rendered music:** [CC0 1.0 Universal](LICENSE-MUSIC)
+- **Pixel art:** The [banner](assets/banner.png) and [logo](assets/logo.png) are both covered by [CC0 1.0 Universal](assets/LICENSE). See the [artwork notes and generation prompts](assets/README.md).
 
-To the extent permitted by law, the project's original music
-is dedicated to the public domain.
+To the extent permitted by law, the project dedicates its original music, banner and logo to the public domain.
 
-You are free to use, modify, remix, redistribute and commercialize
-the music without attribution or royalties.
-
-Credit is appreciated but never required for the music.
+You can use, modify, remix, share and sell the music and artwork without paying royalties or giving credit.
