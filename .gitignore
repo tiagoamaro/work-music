@@ -1,0 +1,10 @@
+# Rendered audio and playlists
+*.wav
+*.mp3
+*.m3u8
+
+# Local builds and temporary files
+/pilot/tmp*/
+/pilot/source/synth
+__pycache__/
+.DS_Store
