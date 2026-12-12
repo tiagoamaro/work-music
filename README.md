@@ -1,6 +1,6 @@
 # <img src="assets/logo.png" alt="" width="64" align="center"> Work Music
 
-![A pixel-art capybara wearing teal headphones types beside a waveform display overlooking São Paulo in the rain.](assets/banner.png)
+![A pixel-art capybara in teal headphones types by a rainy window overlooking Botafogo Bay and Sugarloaf Mountain in Rio de Janeiro.](assets/banner.png)
 
 Generate instrumental music locally with C++ and FFmpeg. Start with **Afterglow**, a one-minute synthwave track at 119 BPM, or render **Soft Hours**, a 30-minute mix that moves from synthwave and house to ambient piano and rain.
 
