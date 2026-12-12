@@ -54,6 +54,16 @@ The script compiles the synthesizer, renders two pieces at a time, adjusts their
 
 The last two tempos set the timing of the chords and melodies. Both pieces are drumless.
 
+## Research and design rationale
+
+The Claude artifact [Focus sound evidence](https://claude.ai/artifact/WdWRJhGxfUXaxzFySAuqQp) inspired Work Music. Its author reviewed 40 studies on sound and attention, reading 10 in full and using abstracts for the other 30. Three choices grew out of that review.
+
+- **No lyrics.** [Souza and Leal Barbosa (2023)](https://pmc.ncbi.nlm.nih.gov/articles/PMC10162369/) reported lower verbal and visual memory scores with lyrics. We kept every track instrumental with reading and writing in mind.
+- **A steady beat at 119 BPM.** Afterglow and Terrace Lights use the average tempo of the “work flow” tracks in [Orpella et al. (2025)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11819607/). Listeners in that group responded faster over a six-minute test. Accuracy stayed the same. The study had no silence comparison and didn't isolate tempo as the cause.
+- **Softer high frequencies.** The review described those tracks as having most of their energy below about 6 kHz. We used that observation as a starting point for experimenting with brightness. Listen for the softer treble on Paper Windows compared with Glass Meridian.
+
+The review found no studies testing synthwave or house specifically for focus. These tracks are experiments, and productivity gains are uncertain. To see what works for you, try the same task with a track and in silence. Compare both how much you finished and how focused you felt.
+
 ## Change the sound
 
 - [afterglow.cpp](afterglow.cpp) contains the standalone prototype. [render.sh](render.sh) compiles it and encodes both formats.
