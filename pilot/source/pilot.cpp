@@ -2,7 +2,7 @@
 
 // Scale degrees in the relative major. Each row has two eight-chord phrases.
 struct Chart {int tonic; int chords[16]; int motif[8];};
-const Chart charts[]={
+const Chart pilotCharts[]={
  {57,{1,5,6,4, 1,3,4,5, 6,4,1,5, 2,4,5,1},{3,5,6,5,2,3,1,2}},
  {57,{6,2,4,5, 6,2,4,3, 4,5,3,6, 2,5,1,3},{6,1,2,3,5,3,2,1}},
  {62,{6,4,2,5, 6,4,1,5, 2,4,6,3, 4,1,5,6},{6,3,2,1,6,5,3,2}},
@@ -12,16 +12,19 @@ const Chart charts[]={
  {60,{1,5,6,4, 1,3,2,5, 4,1,6,5, 2,4,5,1},{2,3,5,6,3,1,5,2}},
  {60,{4,1,2,6, 4,1,5,6, 2,3,4,1, 6,5,1,4},{1,5,6,3,1,2,5,3}}
 };
+#include "../../hour/score.hpp"
+int chapter=-1;
+const Chart& chart(){return chapter<0?pilotCharts[song]:coast[chapter];}
 int degree(int d){
     static const int scale[]={0,2,4,5,7,9,11};
-    return charts[song].tonic+scale[(d-1)%7]+12*((d-1)/7);
+    return chart().tonic+scale[(d-1)%7]+12*((d-1)/7);
 }
 int span(int n,int floorKey){return floorKey+(n-floorKey+120)%12;}
 int chordAt(int b){
     int unit=song>=Air?4:2;
     int i=b/unit;
     if(i>=16)i=(i+((i/16)%2?4:0))%16;
-    return charts[song].chords[i];
+    return chart().chords[i];
 }
 int chordTone(int c,int v){
     int offsets[]={0,2,4,6,8};
@@ -121,7 +124,7 @@ void phrases(int b,int c,double t,double lift){
             for(int j=0;j<3;j++){
                 double when[]={.5,2.,3.};
                 int id=(3*n+j+phase)%8;
-                int key=span(degree(charts[song].motif[id]),66);
+                int key=span(degree(chart().motif[id]),66);
                 if(j==2)key=tone(n==0?2:1,67);
                 if(j==1&&n&&phase==2)continue;
                 note(Saw,t+when[j]*beat,key,(j==0?1.11:j==1?.67:1.31)*beat,.072,.1);
@@ -199,6 +202,7 @@ void phrases(int b,int c,double t,double lift){
         }
     }
 }
+#include "../../hour/phrases.hpp"
 void ambience(){
     if(song!=LoFi && song!=Rain)return;
     for(int dir:{-1,1}){
@@ -246,10 +250,14 @@ void arrange(){
         if(b%unit==0)harmony(b,c,unit*bar,lift);
         if(song<Air&&b>=2&&b<end-1&&(!rest||b>=bridge+2))
             rhythm(b,t,root,lift,b<4,b==end-2);
-        if(b>=1&&b<end-1&&(!rest||song>=Air||b==bridge+2))phrases(b,c,t,lift);
+        if(b>=1&&b<end-1&&(!rest||song>=Air||b==bridge+2)){
+            if(chapter<0)phrases(b,c,t,lift);
+            else coastPhrase(chapter,b,c,t,lift);
+        }
         else if(b%2==0)chordHit(c,t+.08,Felt,1.5,.041);
     }
     int resolve=(song==House||song==Techno||song==LoFi)?6:song==Rain?4:1;
+    if(chapter==15)resolve=1;
     harmony(end,resolve,seconds-end*bar,.65);
     chordHit(resolve,end*bar,Felt,2.6,.052);
     note(Glass,end*bar+beat,span(degree(resolve+4),68),1.75,.032,-.22);
@@ -299,10 +307,16 @@ void mixdown(){
     if(fwrite(bed.data(),sizeof(Pair),N,stdout)!=size_t(N))exit(4);
 }
 int main(int argc,char** argv){
-    if(argc!=4)return 2;
+    if(argc!=4 && argc!=5)return 2;
     song=atoi(argv[1]);beat=60./atof(argv[2]);bar=4*beat;seconds=atof(argv[3]);
+    if(argc==5){
+        chapter=song;
+        if(chapter<0 || chapter>=int(size(coast)))return 2;
+        song=chapter/2;
+        loadBank(argv[4]);
+    }
     if(song<0||song>7||beat<.4||beat>1||seconds<30||seconds>300)return 2;
-    N=round(rate*seconds);rng.seed(7561+song);
+    N=round(rate*seconds);rng.seed(7561+(chapter<0?song:100+chapter));
     for(Bus* bus:{&bed,&low,&notes,&drums})bus->resize(N);
     initWaves();arrange();mixdown();
 }

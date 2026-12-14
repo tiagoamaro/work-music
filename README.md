@@ -2,9 +2,9 @@
 
 ![A pixel-art capybara in teal headphones types by a rainy window overlooking Botafogo Bay and Sugarloaf Mountain in Rio de Janeiro.](assets/banner.png)
 
-Generate instrumental music locally with C++ and FFmpeg. Start with **Afterglow**, a one-minute synthwave track at 119 BPM, or render **Soft Hours**, a 30-minute mix that moves from synthwave and house to ambient piano and rain.
+Generate instrumental music locally with C++ and FFmpeg. Start with **Afterglow**, a one-minute synthwave track at 119 BPM, or render a continuous focus mix. **Soft Hours** runs for 30 minutes. **Coastal Hours** runs for an hour and blends acoustic instruments with the synthesizers.
 
-The repository contains the scores, synthesizers and rendering scripts. All audio is generated on your machine. No sample downloads, API keys or Python packages are required.
+The repository contains the scores, synthesizers and rendering scripts. Both mixes render offline. The acoustic samples are included in the repository. No API keys or third-party Python packages are required.
 
 ## Quick start
 
@@ -23,6 +23,39 @@ cd work-music
 ```
 
 Play `Afterglow.mp3` or `Afterglow.wav` from the project directory. On macOS, run `open Afterglow.mp3`.
+
+## Render the one-hour mix
+
+Allow about 4 GB of free disk space. From the project root, run
+
+```sh
+python3 pilot/source/render.py --hour
+```
+
+Play `hour/Coastal Hours.mp3` for the continuous 320 kbps mix with 16 chapters. The same folder contains a 48 kHz, 24-bit stereo WAV master, individual MP3s in `tracks/` and an `Individual tracks.m3u8` playlist. The standalone tracks total 61:30 because they include both sides of each six-second crossfade. Rendering again replaces only this mix’s outputs. Rendered files stay local and are ignored by Git.
+
+### Coastal Hours
+
+Sixteen new scores follow the instrumental arc of Soft Hours. Listen for the harp figure from First Ferry returning on piano in Last Ferry. The pulse builds through house and melodic techno, then slows into lo-fi beats. The drums drop out at 45 minutes.
+
+| Start | Track | Style | BPM |
+| --- | --- | --- | ---: |
+| 00:00 | First Ferry | Synthwave | 101 |
+| 03:45 | Marine Blue | Synthwave | 109 |
+| 07:30 | Sunlit Steps | Deep house | 116 |
+| 11:15 | Avenida | Deep house | 119 |
+| 15:00 | Slipstream | Melodic techno | 122 |
+| 18:45 | Orbital Garden | Melodic techno | 120 |
+| 22:30 | Light Rail | Minimal electronic | 114 |
+| 26:15 | Courtyard | Minimal electronic | 106 |
+| 30:00 | Salt Lines | Downtempo electronica | 98 |
+| 33:45 | Breakwater | Downtempo electronica | 90 |
+| 37:30 | Side Street | Lo-fi instrumental | 84 |
+| 41:15 | Reading Room | Lo-fi instrumental | 78 |
+| 45:00 | Cloudbank | Ambient electronic | 74 |
+| 48:45 | Far Anchorage | Ambient electronic | 72 |
+| 52:30 | Window Light | Atmospheric synth and rain | 69 |
+| 56:15 | Last Ferry | Atmospheric synth and rain | 66 |
 
 ## Render the 30-minute mix
 
@@ -70,14 +103,15 @@ The review found no studies testing synthwave or house specifically for focus. T
 
 - [afterglow.cpp](afterglow.cpp) contains the standalone prototype. [render.sh](render.sh) compiles it and encodes both formats.
 - [instruments.hpp](pilot/source/instruments.hpp) builds the pilot's oscillators, filters, keys, pads, bass and drums. Try changing the envelope of the `Glass` voice in `note()` to shorten the ringing tail.
-- [pilot.cpp](pilot/source/pilot.cpp) defines the chord progressions, phrases, rhythm patterns, ambience and stereo effects. The chord numbers in `charts` are scale degrees relative to each track's major tonic.
-- [render.py](pilot/source/render.py) defines the titles and tempos in `SCORE`. To try a slower opening, change Glass Meridian from 104 to 100 BPM and render again. Keep the order aligned with the C++ `Style` enum and `charts` array.
+- [pilot.cpp](pilot/source/pilot.cpp) defines the chord progressions, phrases, rhythm patterns, ambience and stereo effects. The chord numbers in `pilotCharts` are scale degrees relative to each track's major tonic.
+- [render.py](pilot/source/render.py) defines the titles and tempos in `SCORE`. To try a slower opening, change Glass Meridian from 104 to 100 BPM and render again. Keep the order aligned with the C++ `Style` enum and `pilotCharts` array.
+- For Coastal Hours, edit the [tempos and titles](hour/score.py), [chords and motifs](hour/score.hpp) or [sampled phrases](hour/phrases.hpp). Each pair of chapters shares one style from the pilot.
 
 ## Sound sources and licensing
 
-The arrangements and synthesis code were created with Codex. Oscillators and filters make the pitched instruments. Pitch sweeps, noise and envelopes make the percussion. Seeded noise and short synthesized transients create the rain, thunder and vinyl texture.
+The arrangements and synthesis code were created with Codex. Oscillators and filters make the synthesized voices. Pitch sweeps, noise and envelopes make the percussion. Seeded noise and short synthesized transients create the rain, thunder and vinyl texture.
 
-The project uses no third-party recordings, loops, sample packs, MIDI files, soundfonts or instrument plugins. The compiler, Python and FFmpeg are separate tools and are not bundled here.
+Afterglow and Soft Hours use only synthesis. Coastal Hours also uses 31 [CC0 recordings from Versilian Studios](samples/README.md) of upright piano, harp, marimba and pizzicato cello. See the [download links and checksums](samples/sources.tsv). The compiler, Python and FFmpeg are separate tools and are not bundled here.
 
 ## License
 

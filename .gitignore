@@ -8,3 +8,7 @@
 /pilot/source/synth
 __pycache__/
 .DS_Store
+
+# Original CC0 recordings used by the hour mix
+!/samples/vsco/*.wav
+/hour/tmp*/

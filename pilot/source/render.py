@@ -6,10 +6,11 @@ from pathlib import Path
 import re
 import subprocess as sp
 import tempfile
+import argparse
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-TRACKS = ROOT / "tracks"
+HOURLONG = False
 ALBUM = "Soft Hours"
 SCORE = [
     ("Glass Meridian", "Synthwave", 104),
@@ -23,7 +24,7 @@ SCORE = [
 ]
 CHAPTER = 225
 FADE = 6
-TOTAL = CHAPTER*len(SCORE)
+
 RATE = 48000
 FF = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y"]
 MP3 = ["-c:a", "libmp3lame", "-b:a", "320k"]
@@ -53,19 +54,22 @@ def render(i):
     raw = tmp/f"raw{i}.wav"
     path = tmp/f"{i}.wav"
     print(f"Rendering {title}", flush=True)
-    with sp.Popen([tmp/"synth", str(i), str(bpm), str(length)], stdout=sp.PIPE) as proc:
+    command = [tmp/"synth", str(i), str(bpm), str(length)]
+    if HOURLONG:
+        command.append(tmp/"bank")
+    with sp.Popen(command, stdout=sp.PIPE) as proc:
         run("-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "pipe:0",
             "-c:a", "pcm_f32le", raw, stdin=proc.stdout)
         if proc.wait():
             raise RuntimeError(f"Synth failed on {title}")
     before, peak = measure(raw)
-    target = -18 if i<6 else -19
+    target = -18 if i<len(SCORE)*3//4 else -19
     gain = min(target-before, -0.7-peak)
     run("-i", raw, "-af", f"volume={gain:.2f}dB,{LIMIT}", "-c:a", "pcm_s24le", path)
     raw.unlink()
     single = tmp/f"{i+1:02} - {title}.mp3"
     run("-i", path, "-af", fades(length), *MP3, "-metadata", f"title={title}",
-        "-metadata", f"album={ALBUM}", "-metadata", f"track={i+1}/8",
+        "-metadata", f"album={ALBUM}", "-metadata", f"track={i+1}/{len(SCORE)}",
         "-metadata", f"genre={genre}", "-metadata", f"TBPM={bpm}", single)
     loud, pk = measure(single)
     print(f"{title} {length}s, {loud} LUFS, {pk} dBTP", flush=True)
@@ -78,7 +82,7 @@ def assemble(sources):
     inputs = []
     graph = []
     prev = "[0:a]"
-    meta = [";FFMETADATA1", f"title={ALBUM} - 30 Minute Mix", f"album={ALBUM}"]
+    meta = [";FFMETADATA1", f"title={ALBUM} - {TOTAL//60} Minute Mix", f"album={ALBUM}"]
     for i,(title,genre,bpm) in enumerate(SCORE):
         inputs.extend(["-i", sources[i]])
         if i:
@@ -97,7 +101,7 @@ def assemble(sources):
         "-map_chapters", "1", *MP3, mix)
     info = json.loads(sp.check_output(["ffprobe","-v","error","-show_chapters",
                                       "-show_format","-of","json",mix]))
-    if len(info["chapters"]) != 8 or abs(float(info["format"]["duration"])-TOTAL)>.05:
+    if len(info["chapters"]) != len(SCORE) or abs(float(info["format"]["duration"])-TOTAL)>.05:
         raise RuntimeError("Unexpected mix length or chapter count")
     for path in (master,mix):
         loud, pk = measure(path)
@@ -108,11 +112,25 @@ def assemble(sources):
 
 
 if __name__=="__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--hour", action="store_true", help="render the sampled hour mix")
+    HOURLONG = parser.parse_args().hour
+    if HOURLONG:
+        import sys
+        ROOT = HERE.parents[1] / "hour"
+        sys.path.insert(0, str(ROOT))
+        from score import SCORE
+        from samples import build_bank
+        ALBUM = "Coastal Hours"
+    TOTAL = CHAPTER * len(SCORE)
+    TRACKS = ROOT / "tracks"
     TRACKS.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT) as directory:
         tmp = Path(directory)
         sp.run(["clang++","-O3","-std=c++17","-Wall","-Wextra",HERE/"pilot.cpp",
                 "-o",tmp/"synth"], check=True)
+        if HOURLONG:
+            build_bank(tmp/"bank")
         with cf.ThreadPoolExecutor(max_workers=2) as pool:
             results = list(pool.map(render, range(len(SCORE))))
         print("Crossfading and encoding",flush=True)
