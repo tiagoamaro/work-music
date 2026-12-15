@@ -6,6 +6,30 @@ Generate instrumental music locally with C++ and FFmpeg. Start with **Afterglow*
 
 The repository contains the scores, synthesizers and rendering scripts. Both mixes render offline. The acoustic samples are included in the repository. No API keys or third-party Python packages are required.
 
+## Play the Strudel scores
+
+Open [Strudel](https://strudel.cc/), replace the editor contents with one complete score and press **Play**. Start with the transport stopped so the first bar lines up with the clock. Both pieces loop. Stop after one pass for the durations below.
+
+- [Soft Hours](strudel/soft-hours.js) reimagines the 30-minute pilot as a lo-fi study mix. Soft triangle keys, a syncopated bass drum and a late brushed backbeat give way to two drumless chapters. The opening melody returns over the last progression.
+- [Bay Signal](strudel/bay-signal.js) is a new four-minute synthwave track. A pulsing octave bass and a moving low-pass filter build toward the full arrangement at 02:33.6.
+
+Each cycle is four beats. Soft Hours runs at 20 cycles per minute, with a 12-bar introduction, eight 72-bar chapters and a 12-bar outro. Bay Signal runs at 25 cycles per minute for 100 bars.
+
+| Soft Hours start | Section |
+| --- | --- |
+| 00:00 | Introduction |
+| 00:36 | Glass Meridian |
+| 04:12 | Terrace Lights |
+| 07:48 | Perihelion |
+| 11:24 | Negative Space |
+| 15:00 | Tidal Maps |
+| 18:36 | Paper Windows |
+| 22:12 | High Cirrus |
+| 25:48 | Rain on Vega |
+| 29:24 | Outro |
+
+Both scores use original patterns and Strudel’s oscillator and noise voices. No recordings, sample packs or example tracks are included in these scores. [Strudel](https://strudel.cc/technical-manual/project-start/) runs separately under AGPL-3.0. The licenses below cover this repository’s contributions. The offline renderers still produce the original arrangements.
+
 ## Quick start
 
 Use a Bash shell with `clang++` supporting C++17, Python 3.9 or later, and FFmpeg with `ffprobe` and the `libmp3lame` encoder. On macOS, install the Xcode Command Line Tools if needed and use Homebrew for Python and FFmpeg.
@@ -57,7 +81,7 @@ Sixteen new scores follow the instrumental arc of Soft Hours. Listen for the har
 | 52:30 | Window Light | Atmospheric synth and rain | 69 |
 | 56:15 | Last Ferry | Atmospheric synth and rain | 66 |
 
-## Render the 30-minute mix
+## Render the original 30-minute mix
 
 Allow about 2 GB of free disk space for temporary audio and finished files. Run this command from the project directory.
 
